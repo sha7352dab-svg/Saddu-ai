@@ -41,4 +41,27 @@ class ExampleUnitTest {
         assertTrue(transcribingState is VoiceRecordingState.Transcribing)
         assertEquals("Test error", errorState.message)
     }
+
+    @Test
+    fun testAuthUiStates() {
+        val idle = com.example.ui.AuthUiState.Idle
+        val loading = com.example.ui.AuthUiState.Loading
+        val error = com.example.ui.AuthUiState.Error("Sign-in cancelled")
+
+        assertTrue(idle is com.example.ui.AuthUiState.Idle)
+        assertTrue(loading is com.example.ui.AuthUiState.Loading)
+        assertEquals("Sign-in cancelled", error.message)
+    }
+
+    @Test
+    fun testUserProfileDefaults() {
+        val profile = com.example.data.model.UserProfile(
+            id = "user_123",
+            displayName = "Saddu Fan",
+            email = "user@example.com"
+        )
+        assertEquals("user_123", profile.id)
+        assertEquals("Saddu Fan", profile.displayName)
+        assertEquals("user@example.com", profile.email)
+    }
 }

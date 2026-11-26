@@ -101,7 +101,8 @@ import com.example.ui.theme.SurfaceBorderDark
 import com.example.ui.theme.SurfaceContainerDark
 import com.example.ui.theme.SurfaceContainerHigh
 import com.example.ui.theme.TextMutedDark
-import com.example.ui.theme.TextSecondaryDark
+import coil.compose.AsyncImage
+import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -109,6 +110,8 @@ import java.util.Locale
 @Composable
 fun ChatScreen(
     viewModel: ChatViewModel,
+    currentUser: FirebaseUser? = null,
+    onSignOut: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -182,7 +185,9 @@ fun ChatScreen(
                     onOpenSettings = {
                         showSettings = true
                         coroutineScope.launch { drawerState.close() }
-                    }
+                    },
+                    currentUser = currentUser,
+                    onSignOut = onSignOut
                 )
             }
         }
@@ -317,6 +322,44 @@ fun ChatScreen(
                                 contentDescription = "Settings",
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                        }
+
+                        if (currentUser != null) {
+                            IconButton(
+                                onClick = { showSettings = true },
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .testTag("top_user_profile_btn")
+                            ) {
+                                if (currentUser.photoUrl != null) {
+                                    AsyncImage(
+                                        model = currentUser.photoUrl,
+                                        contentDescription = "User Profile",
+                                        modifier = Modifier
+                                            .size(28.dp)
+                                            .clip(CircleShape)
+                                            .border(1.dp, CyanNeon, CircleShape)
+                                    )
+                                } else {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(28.dp)
+                                            .clip(CircleShape)
+                                            .background(CyanNeon.copy(alpha = 0.2f))
+                                            .border(1.dp, CyanNeon, CircleShape),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = currentUser.displayName?.take(1)?.uppercase() ?: "U",
+                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                fontWeight = FontWeight.Bold,
+                                                color = CyanNeon,
+                                                fontSize = 11.sp
+                                            )
+                                        )
+                                    }
+                                }
+                            }
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
@@ -616,6 +659,8 @@ fun ChatScreen(
             onToggleTurboMode = { viewModel.toggleTurboMode() },
             temperature = temperature,
             onTemperatureChange = { viewModel.setTemperature(it) },
+            currentUser = currentUser,
+            onSignOut = onSignOut,
             onDismiss = { showSettings = false }
         )
     }

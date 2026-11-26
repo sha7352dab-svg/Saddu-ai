@@ -1,0 +1,8 @@
+{
+  "firestore": [
+    {
+      "database": "ai-studio-android-sadduai-29c1a3a9-8a22-4169-b6f7-3afb3bb0dcc9",
+      "rules": "firestore.rules"
+    }
+  ]
+}
